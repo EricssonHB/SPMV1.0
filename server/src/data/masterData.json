@@ -1,0 +1,614 @@
+{
+  "factories": [
+    {
+      "code": "PLT-003",
+      "name": "南",
+      "enterprise": "HB",
+      "location": "",
+      "area": 1000,
+      "manager": "HB",
+      "phone": "11111111",
+      "safetyLevel": "A",
+      "status": "启用",
+      "remark": "",
+      "id": 3,
+      "createdAt": "2026-06-03T03:30:29.070Z",
+      "updatedAt": "2026-06-03T03:30:29.070Z"
+    },
+    {
+      "id": 2,
+      "code": "PLT-002",
+      "name": "西区仓储厂区",
+      "enterprise": "华东化工有限公司",
+      "location": "厂区西侧 120.15,30.25",
+      "area": 42000,
+      "manager": "李仓储",
+      "phone": "13800000002",
+      "safetyLevel": "B",
+      "status": "启用",
+      "remark": "危化品仓储区"
+    }
+  ],
+  "workshops": [
+    {
+      "id": 1,
+      "code": "WS-101",
+      "name": "硝化车间",
+      "factoryName": "南",
+      "workshopType": "生产车间",
+      "process": "硝化反应、分离洗涤",
+      "manager": "陈工",
+      "safetyManager": "赵安全",
+      "dangerLevel": "甲类",
+      "status": "启用",
+      "remark": "",
+      "updatedAt": "2026-06-03T03:29:47.446Z"
+    },
+    {
+      "id": 2,
+      "code": "WS-201",
+      "name": "甲类仓库",
+      "factoryName": "西区仓储厂区",
+      "workshopType": "仓储车间",
+      "process": "危化品入库、出库、暂存",
+      "manager": "钱工",
+      "safetyManager": "孙安全",
+      "dangerLevel": "甲类",
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "buildings": [
+    {
+      "id": 1,
+      "code": "BLD-1001",
+      "name": "1号反应工房",
+      "workshopName": "硝化车间",
+      "usageType": "生产工房",
+      "area": 1200,
+      "fireLevel": "一级",
+      "explosionProofLevel": "抗爆墙 A 级",
+      "capacity": 18,
+      "safetyLevel": "A",
+      "status": "启用",
+      "remark": "",
+      "manager": "张安全",
+      "updatedAt": "2026-06-03T07:47:13.187Z"
+    },
+    {
+      "id": 2,
+      "code": "BLD-2001",
+      "name": "危化品库房",
+      "workshopName": "甲类仓库",
+      "usageType": "库房",
+      "area": 1800,
+      "fireLevel": "一级",
+      "explosionProofLevel": "泄爆屋面",
+      "capacity": 10,
+      "safetyLevel": "B",
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "equipment": [
+    {
+      "id": 1,
+      "code": "EQ-R-102",
+      "name": "硝化反应釜 R-102",
+      "deviceType": "反应釜",
+      "modelName": "搪玻璃反应釜",
+      "buildingName": "1号反应工房",
+      "installLocation": "反应区一层",
+      "specification": "5000L",
+      "manufacturer": "南化设备",
+      "manufactureDate": "2024-03-12",
+      "serviceDate": "2024-08-01",
+      "ratedPower": 55,
+      "ratedVoltage": 380,
+      "safetyAccessories": "安全阀、压力表、温度联锁",
+      "chemicals": "硝酸、甲醇",
+      "manager": "张安全",
+      "status": "运行",
+      "remark": "",
+      "updatedAt": "2026-06-03T07:47:23.476Z"
+    },
+    {
+      "id": 2,
+      "code": "EQ-G-008",
+      "name": "可燃气体探头 G-08",
+      "deviceType": "监测仪表",
+      "modelName": "固定式气体探测器",
+      "buildingName": "危化品库房",
+      "installLocation": "库房北侧",
+      "specification": "0-100%LEL",
+      "manufacturer": "安仪科技",
+      "manufactureDate": "2025-01-15",
+      "serviceDate": "2025-03-01",
+      "ratedPower": 1,
+      "ratedVoltage": 24,
+      "safetyAccessories": "声光报警器",
+      "chemicals": "甲醇",
+      "manager": "仪表班组",
+      "status": "运行",
+      "remark": ""
+    }
+  ],
+  "machineModels": [
+    {
+      "id": 1,
+      "code": "MDL-001",
+      "name": "搪玻璃反应釜",
+      "deviceCategory": "压力容器",
+      "faultModes": "密封泄漏、搅拌异常、夹套腐蚀",
+      "maintenanceItems": "密封检查、夹套试压、搅拌轴承润滑",
+      "maintenanceCycle": "每季度",
+      "status": "启用",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "MDL-002",
+      "name": "固定式气体探测器",
+      "deviceCategory": "仪表",
+      "faultModes": "传感器漂移、通讯中断",
+      "maintenanceItems": "标气校准、通讯检查",
+      "maintenanceCycle": "每月",
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "operationRooms": [
+    {
+      "id": 1,
+      "code": "OPR-001",
+      "name": "反应操作间",
+      "buildingName": "1号反应工房",
+      "areaType": "操作间",
+      "area": 160,
+      "description": "反应投料、温压巡检操作区域",
+      "status": "启用",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "OPR-002",
+      "name": "甲醇罐区 A 区",
+      "buildingName": "危化品库房",
+      "areaType": "罐区",
+      "area": 300,
+      "description": "甲醇日用罐存放区域",
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "processes": [
+    {
+      "id": 1,
+      "code": "PROC-001",
+      "name": "硝化反应工艺",
+      "processType": "化学反应",
+      "reactionType": "硝化",
+      "chemicalNames": [
+        "硝酸",
+        "甲醇"
+      ],
+      "majorHazard": "是",
+      "monitorUnit": "R-102 反应单元",
+      "summary": "低温滴加并控制反应热释放",
+      "hazardFeature": "放热明显，存在反应失控风险",
+      "monitorParams": "温度 20-35℃，压力 0.1-0.3MPa",
+      "controlMeasures": "DCS 联锁、紧急切断、冷却水双路供给",
+      "workSteps": [
+        "投料",
+        "滴加",
+        "保温",
+        "分离",
+        "进料",
+        "升温"
+      ],
+      "status": "启用",
+      "remark": "",
+      "updatedAt": "2026-06-03T09:04:20.141Z"
+    },
+    {
+      "id": 2,
+      "code": "PROC-002",
+      "name": "溶剂回收工艺",
+      "processType": "分离",
+      "reactionType": "精馏",
+      "chemicalNames": [
+        "甲醇"
+      ],
+      "majorHazard": "否",
+      "monitorUnit": "回收塔 T-201",
+      "summary": "通过精馏回收甲醇溶剂",
+      "hazardFeature": "易燃蒸汽积聚风险",
+      "monitorParams": "塔釜温度、回流比、冷凝压力",
+      "controlMeasures": "氮封、可燃气体监测",
+      "workSteps": [
+        "进料",
+        "升温",
+        "回流",
+        "采出"
+      ],
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "workSteps": [
+    {
+      "id": 1,
+      "code": "STEP-001",
+      "name": "投料",
+      "category": "反应准备",
+      "status": "启用",
+      "remark": "原料投加与投前核对"
+    },
+    {
+      "id": 2,
+      "code": "STEP-002",
+      "name": "滴加",
+      "category": "反应控制",
+      "status": "启用",
+      "remark": "控制滴加速度与温升"
+    },
+    {
+      "id": 3,
+      "code": "STEP-003",
+      "name": "保温",
+      "category": "反应控制",
+      "status": "启用",
+      "remark": "维持目标温度区间"
+    },
+    {
+      "id": 4,
+      "code": "STEP-004",
+      "name": "分离",
+      "category": "后处理",
+      "status": "启用",
+      "remark": "反应后分层与分离"
+    },
+    {
+      "id": 5,
+      "code": "STEP-005",
+      "name": "进料",
+      "category": "精馏准备",
+      "status": "启用",
+      "remark": "回收物料进入塔釜"
+    },
+    {
+      "id": 6,
+      "code": "STEP-006",
+      "name": "升温",
+      "category": "精馏控制",
+      "status": "启用",
+      "remark": "按工艺曲线稳定升温"
+    },
+    {
+      "id": 7,
+      "code": "STEP-007",
+      "name": "回流",
+      "category": "精馏控制",
+      "status": "启用",
+      "remark": "建立并维持回流比"
+    },
+    {
+      "id": 8,
+      "code": "STEP-008",
+      "name": "采出",
+      "category": "产品采出",
+      "status": "启用",
+      "remark": "按指标切换采出馏分"
+    }
+  ],
+  "specialWorks": [
+    {
+      "id": 1,
+      "code": "SW-001",
+      "workType": "动火作业",
+      "name": "一级动火作业档案",
+      "riskLevel": "一级",
+      "safetyMeasures": "清洗置换、气体分析、消防器材到位、专人监护",
+      "guardianRequirements": "监护人全程在场并具备应急处置能力",
+      "validHours": 8,
+      "status": "启用",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "SW-002",
+      "workType": "受限空间作业",
+      "name": "受限空间作业档案",
+      "riskLevel": "一级",
+      "safetyMeasures": "通风、检测、照明、防坠落、应急救援准备",
+      "guardianRequirements": "入口连续监护，保持通讯",
+      "validHours": 8,
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "employees": [
+    {
+      "id": 1,
+      "code": "EMP-0018",
+      "name": "张安全",
+      "gender": "男",
+      "department": "安全环保部",
+      "position": "安全总监",
+      "mainPost": "负责人",
+      "role": "安全管理员",
+      "phone": "13900000018",
+      "entryDate": "2020-04-01",
+      "locationCardNo": "CARD-0018",
+      "status": "在职",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "EMP-0032",
+      "name": "李班长",
+      "gender": "男",
+      "department": "硝化车间",
+      "position": "班组长",
+      "mainPost": "从业人员",
+      "role": "车间主任",
+      "phone": "13900000032",
+      "entryDate": "2021-07-15",
+      "locationCardNo": "CARD-0032",
+      "status": "在职",
+      "remark": ""
+    }
+  ],
+  "thirdParties": [
+    {
+      "id": 1,
+      "code": "TP-0001",
+      "name": "王维保",
+      "partyType": "承包商",
+      "company": "维保服务商A",
+      "idCard": "330100199001010001",
+      "visitReason": "R-102 检修",
+      "contactPerson": "李班长",
+      "entryPeriod": [
+        "2026-06-01",
+        "2026-06-07"
+      ],
+      "locationCardNo": "CARD-T001",
+      "status": "有效",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "TP-0002",
+      "name": "周监理",
+      "partyType": "监理",
+      "company": "安全监理公司",
+      "idCard": "330100199202020002",
+      "visitReason": "特殊作业现场监理",
+      "contactPerson": "张安全",
+      "entryPeriod": [
+        "2026-06-02",
+        "2026-06-10"
+      ],
+      "locationCardNo": "CARD-T002",
+      "status": "有效",
+      "remark": ""
+    }
+  ],
+  "responsibilities": [
+    {
+      "id": 1,
+      "code": "DUTY-001",
+      "name": "安全总监",
+      "personName": "张安全",
+      "department": "安全环保部",
+      "managedArea": "全厂",
+      "description": "统筹安全生产管理体系运行",
+      "emergencyDuty": "担任应急指挥组副组长",
+      "dutyOrder": 1,
+      "status": "启用",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "DUTY-002",
+      "name": "车间安全员",
+      "personName": "李班长",
+      "department": "硝化车间",
+      "managedArea": "硝化车间",
+      "description": "落实班组风险管控和隐患排查",
+      "emergencyDuty": "组织现场初期处置",
+      "dutyOrder": 2,
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "hazardousChemicals": [
+    {
+      "id": 1,
+      "code": "CHEM-001",
+      "name": "甲醇",
+      "casNo": "67-56-1",
+      "unNo": "1230",
+      "hazardClass": "易燃液体",
+      "storageCondition": "阴凉通风，远离火源热源",
+      "maxStorage": 60,
+      "unit": "吨",
+      "msdsFile": "methanol-msds.pdf",
+      "emergencyMeasures": "泄漏时切断火源，佩戴防护用品，惰性材料吸收",
+      "status": "启用",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "CHEM-002",
+      "name": "硝酸",
+      "casNo": "7697-37-2",
+      "unNo": "2031",
+      "hazardClass": "腐蚀性",
+      "storageCondition": "耐腐蚀容器，避光低温储存",
+      "maxStorage": 30,
+      "unit": "吨",
+      "msdsFile": "nitric-acid-msds.pdf",
+      "emergencyMeasures": "泄漏时用砂土围堵，避免接触可燃物",
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "emergencySupplies": [
+    {
+      "id": 1,
+      "code": "EMS-001",
+      "name": "正压式空气呼吸器",
+      "supplyType": "防护器材",
+      "specification": "6.8L",
+      "unit": "套",
+      "quantity": 12,
+      "storageLocation": "1号反应工房",
+      "expiryDate": "2027-05-30",
+      "maintenanceCycle": "每月检查",
+      "manager": "张安全",
+      "status": "正常",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "EMS-002",
+      "name": "干粉灭火器",
+      "supplyType": "消防器材",
+      "specification": "4kg",
+      "unit": "瓶",
+      "quantity": 80,
+      "storageLocation": "危化品库房",
+      "expiryDate": "2026-06-20",
+      "maintenanceCycle": "每月点检",
+      "manager": "钱工",
+      "status": "正常",
+      "remark": "临期需复检"
+    }
+  ],
+  "spareParts": [
+    {
+      "id": 1,
+      "code": "SP-001",
+      "name": "机械密封组件",
+      "specification": "R-102 配套",
+      "modelNames": [
+        "搪玻璃反应釜"
+      ],
+      "unit": "套",
+      "stock": 4,
+      "minStock": 2,
+      "purchaseCycle": "15天",
+      "supplier": "南化设备",
+      "storageLocation": "备件库 A1",
+      "status": "正常",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "SP-002",
+      "name": "气体传感器",
+      "specification": "LEL",
+      "modelNames": [
+        "固定式气体探测器"
+      ],
+      "unit": "件",
+      "stock": 1,
+      "minStock": 3,
+      "purchaseCycle": "10天",
+      "supplier": "安仪科技",
+      "storageLocation": "仪表库 B2",
+      "status": "缺货",
+      "remark": "低库存预警"
+    }
+  ],
+  "productionMaterials": [
+    {
+      "id": 1,
+      "code": "MAT-001",
+      "name": "甲醇原料",
+      "materialType": "原材料",
+      "specification": "工业级",
+      "unit": "吨",
+      "dangerous": "是",
+      "chemicalName": "甲醇",
+      "batchManaged": "是",
+      "status": "启用",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "MAT-002",
+      "name": "包装桶",
+      "materialType": "包装材料",
+      "specification": "200L",
+      "unit": "个",
+      "dangerous": "否",
+      "chemicalName": "",
+      "batchManaged": "否",
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "code": "PRD-001",
+      "name": "中间体 A",
+      "productType": "半成品",
+      "specification": "桶装",
+      "unit": "吨",
+      "dangerous": "是",
+      "storageRequirement": "阴凉通风，防静电",
+      "chemicalName": "甲醇",
+      "status": "启用",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "PRD-002",
+      "name": "成品 B",
+      "productType": "产成品",
+      "specification": "箱装",
+      "unit": "箱",
+      "dangerous": "否",
+      "storageRequirement": "常温干燥",
+      "chemicalName": "",
+      "status": "启用",
+      "remark": ""
+    }
+  ],
+  "riskKnowledge": [
+    {
+      "id": 1,
+      "code": "RK-001",
+      "name": "反应失控风险",
+      "knowledgeType": "风险源配置",
+      "categoryTag": "工艺",
+      "locationObject": "硝化反应工艺",
+      "riskLevel": "重大风险",
+      "description": "滴加过快或冷却失效导致温度快速升高",
+      "cause": "冷却能力不足、联锁旁路",
+      "consequence": "超压、泄漏、火灾爆炸",
+      "measures": "温度联锁、限流控制、紧急切断、应急冷却",
+      "status": "启用",
+      "remark": ""
+    },
+    {
+      "id": 2,
+      "code": "RK-002",
+      "name": "静电接地不良隐患",
+      "knowledgeType": "隐患案例",
+      "categoryTag": "设备",
+      "locationObject": "包装工房",
+      "riskLevel": "一般风险",
+      "description": "包装设备静电接地线松动",
+      "cause": "点检不到位",
+      "consequence": "可燃蒸汽环境下存在点火风险",
+      "measures": "恢复接地、纳入班前点检、定期检测电阻",
+      "status": "启用",
+      "remark": ""
+    }
+  ]
+}

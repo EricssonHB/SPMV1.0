@@ -1,0 +1,456 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum AdapterType {
+  MOCK
+  MQTT
+  OPCUA
+  VIDEO
+  LOCATION
+}
+
+enum ConnectionStatus {
+  DISCONNECTED
+  CONNECTING
+  CONNECTED
+  DEGRADED
+  FAILED
+}
+
+enum DataQuality {
+  GOOD
+  UNCERTAIN
+  BAD
+}
+
+enum RuntimeSessionStatus {
+  RUNNING
+  STOPPED
+  FAULTED
+}
+
+enum InspectionTaskStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  CLOSED
+}
+
+enum InspectionExecutionStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum AlarmRuleStatus {
+  DRAFT
+  ACTIVE
+  DISABLED
+  ARCHIVED
+}
+
+enum AlarmSeverity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AlarmEventStatus {
+  ACTIVE
+  ACKNOWLEDGED
+  RESOLVED
+  CLOSED
+}
+
+enum AlarmSourceType {
+  DEVICE
+  ENVIRONMENT
+  VIDEO
+  PERSONNEL
+  SYSTEM
+}
+
+enum AlarmDisposalAction {
+  ACKNOWLEDGE
+  COMMENT
+  ASSIGN
+  GENERATE_HAZARD_TASK
+  MARK_FALSE_POSITIVE
+  RESOLVE
+  CLOSE
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  FAILED
+  DEAD_LETTER
+}
+
+enum VideoChannelStatus {
+  ONLINE
+  OFFLINE
+  DEGRADED
+  DISABLED
+}
+
+model AdapterConnection {
+  id                 String            @id @default(uuid()) @db.Uuid
+  code               String            @unique @db.VarChar(80)
+  name               String            @db.VarChar(160)
+  type               AdapterType
+  status             ConnectionStatus  @default(DISCONNECTED)
+  endpoint           String?           @db.VarChar(500)
+  secretRef          String?           @db.VarChar(500)
+  config             Json              @default("{}")
+  lastConnectedAt    DateTime?         @db.Timestamptz(3)
+  lastDisconnectedAt DateTime?         @db.Timestamptz(3)
+  lastError          String?
+  enabled            Boolean           @default(true)
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
+  monitoringPoints   MonitoringPoint[]
+  videoChannels      VideoChannel[]
+
+  @@index([type, enabled])
+  @@index([status, updatedAt])
+}
+
+model MonitoringPoint {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  code                String                 @db.VarChar(80)
+  name                String                 @db.VarChar(160)
+  description         String?
+  areaCode            String?                @db.VarChar(80)
+  deviceCode          String?                @db.VarChar(80)
+  roomCode            String?                @db.VarChar(80)
+  metricKey           String                 @db.VarChar(120)
+  unit                String?                @db.VarChar(40)
+  sourceAddress       String                 @db.VarChar(500)
+  adapterConnectionId String                 @db.Uuid
+  adapterConnection   AdapterConnection      @relation(fields: [adapterConnectionId], references: [id], onDelete: Restrict)
+  status              RecordStatus           @default(ACTIVE)
+  enabled             Boolean                @default(true)
+  metadata            Json                   @default("{}")
+  createdAt           DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime               @updatedAt @db.Timestamptz(3)
+  deletedAt           DateTime?              @db.Timestamptz(3)
+  telemetrySamples    TelemetrySample[]
+  runtimeSessions     DeviceRuntimeSession[]
+  inspectionTasks     InspectionTask[]
+  alarmRules          AlarmRule[]
+  alarmEvents         AlarmEvent[]
+
+  @@unique([code])
+  @@unique([adapterConnectionId, sourceAddress])
+  @@index([areaCode, enabled])
+  @@index([deviceCode, enabled])
+  @@index([status, updatedAt])
+}
+
+model TelemetrySample {
+  id                String          @default(uuid()) @db.Uuid
+  sampledAt         DateTime        @map("sampled_at") @db.Timestamptz(3)
+  monitoringPointId String          @db.Uuid
+  monitoringPoint   MonitoringPoint @relation(fields: [monitoringPointId], references: [id], onDelete: Restrict)
+  value             Decimal?        @db.Decimal(24, 8)
+  textValue         String?
+  quality           DataQuality     @default(GOOD)
+  sourceTimestamp   DateTime?       @db.Timestamptz(3)
+  ingestKey         String?         @db.VarChar(200)
+  attributes        Json            @default("{}")
+  receivedAt        DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@id([id, sampledAt])
+  @@index([monitoringPointId, sampledAt(sort: Desc)])
+  @@index([quality, sampledAt(sort: Desc)])
+  @@map("telemetry_samples")
+}
+
+model DeviceRuntimeSession {
+  id                String               @id @default(uuid()) @db.Uuid
+  monitoringPointId String               @db.Uuid
+  monitoringPoint   MonitoringPoint      @relation(fields: [monitoringPointId], references: [id], onDelete: Restrict)
+  status            RuntimeSessionStatus
+  startedAt         DateTime             @db.Timestamptz(3)
+  endedAt           DateTime?            @db.Timestamptz(3)
+  durationSeconds   BigInt?
+  startValue        Decimal?             @db.Decimal(24, 8)
+  endValue          Decimal?             @db.Decimal(24, 8)
+  attributes        Json                 @default("{}")
+  createdAt         DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime             @updatedAt @db.Timestamptz(3)
+
+  @@unique([monitoringPointId, startedAt])
+  @@index([status, startedAt(sort: Desc)])
+  @@index([monitoringPointId, endedAt])
+}
+
+model InspectionTask {
+  id                String                @id @default(uuid()) @db.Uuid
+  code              String                @unique @db.VarChar(80)
+  name              String                @db.VarChar(160)
+  description       String?
+  monitoringPointId String?               @db.Uuid
+  monitoringPoint   MonitoringPoint?      @relation(fields: [monitoringPointId], references: [id], onDelete: SetNull)
+  status            InspectionTaskStatus  @default(DRAFT)
+  cronExpression    String?               @db.VarChar(120)
+  checklist         Json                  @default("[]")
+  assigneeRef       String?               @db.VarChar(120)
+  nextRunAt         DateTime?             @db.Timestamptz(3)
+  createdBy         String                @db.VarChar(120)
+  createdAt         DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime              @updatedAt @db.Timestamptz(3)
+  executions        InspectionExecution[]
+
+  @@index([status, nextRunAt])
+  @@index([monitoringPointId, status])
+}
+
+model InspectionExecution {
+  id          String                    @id @default(uuid()) @db.Uuid
+  taskId      String                    @db.Uuid
+  task        InspectionTask            @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  scheduledAt DateTime                  @db.Timestamptz(3)
+  startedAt   DateTime?                 @db.Timestamptz(3)
+  completedAt DateTime?                 @db.Timestamptz(3)
+  status      InspectionExecutionStatus @default(PENDING)
+  executorRef String?                   @db.VarChar(120)
+  result      Json                      @default("{}")
+  notes       String?
+  createdAt   DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime                  @updatedAt @db.Timestamptz(3)
+
+  @@unique([taskId, scheduledAt])
+  @@index([status, scheduledAt])
+  @@index([executorRef, startedAt(sort: Desc)])
+}
+
+model AlarmRule {
+  id                String             @id @default(uuid()) @db.Uuid
+  code              String             @unique @db.VarChar(80)
+  name              String             @db.VarChar(160)
+  description       String?
+  monitoringPointId String?            @db.Uuid
+  monitoringPoint   MonitoringPoint?   @relation(fields: [monitoringPointId], references: [id], onDelete: Restrict)
+  sourceType        AlarmSourceType
+  severity          AlarmSeverity
+  status            AlarmRuleStatus    @default(DRAFT)
+  activeVersion     Int?
+  createdBy         String             @db.VarChar(120)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  versions          AlarmRuleVersion[]
+  alarmEvents       AlarmEvent[]
+
+  @@index([status, sourceType])
+  @@index([monitoringPointId, status])
+}
+
+model AlarmRuleVersion {
+  id          String       @id @default(uuid()) @db.Uuid
+  alarmRuleId String       @db.Uuid
+  alarmRule   AlarmRule    @relation(fields: [alarmRuleId], references: [id], onDelete: Restrict)
+  version     Int
+  definition  Json
+  checksum    String       @db.VarChar(128)
+  publishedBy String?      @db.VarChar(120)
+  publishedAt DateTime?    @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  alarmEvents AlarmEvent[]
+
+  @@unique([alarmRuleId, version])
+  @@unique([alarmRuleId, checksum])
+  @@index([publishedAt(sort: Desc)])
+}
+
+model AlarmEvent {
+  id                 String                @id @default(uuid()) @db.Uuid
+  deduplicationKey   String                @db.VarChar(240)
+  sourceType         AlarmSourceType
+  sourceRef          String                @db.VarChar(160)
+  title              String                @db.VarChar(240)
+  description        String?
+  severity           AlarmSeverity
+  status             AlarmEventStatus      @default(ACTIVE)
+  alarmRuleId        String?               @db.Uuid
+  alarmRule          AlarmRule?            @relation(fields: [alarmRuleId], references: [id], onDelete: Restrict)
+  alarmRuleVersionId String?               @db.Uuid
+  alarmRuleVersion   AlarmRuleVersion?     @relation(fields: [alarmRuleVersionId], references: [id], onDelete: Restrict)
+  monitoringPointId  String?               @db.Uuid
+  monitoringPoint    MonitoringPoint?      @relation(fields: [monitoringPointId], references: [id], onDelete: Restrict)
+  videoChannelId     String?               @db.Uuid
+  videoChannel       VideoChannel?         @relation(fields: [videoChannelId], references: [id], onDelete: Restrict)
+  firstOccurredAt    DateTime              @db.Timestamptz(3)
+  lastOccurredAt     DateTime              @db.Timestamptz(3)
+  occurrenceCount    Int                   @default(1)
+  acknowledgedAt     DateTime?             @db.Timestamptz(3)
+  resolvedAt         DateTime?             @db.Timestamptz(3)
+  closedAt           DateTime?             @db.Timestamptz(3)
+  context            Json                  @default("{}")
+  createdAt          DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime              @updatedAt @db.Timestamptz(3)
+  occurrences        AlarmOccurrence[]
+  disposalRecords    AlarmDisposalRecord[]
+  outboxMessages     IntegrationOutbox[]
+  videoSnapshots     VideoAlarmSnapshot[]
+
+  @@unique([deduplicationKey])
+  @@index([status, severity, lastOccurredAt(sort: Desc)])
+  @@index([sourceType, firstOccurredAt(sort: Desc)])
+  @@index([monitoringPointId, status])
+  @@index([videoChannelId, status])
+}
+
+model AlarmOccurrence {
+  id            String     @id @default(uuid()) @db.Uuid
+  alarmEventId  String     @db.Uuid
+  alarmEvent    AlarmEvent @relation(fields: [alarmEventId], references: [id], onDelete: Restrict)
+  occurredAt    DateTime   @db.Timestamptz(3)
+  sourceKey     String?    @db.VarChar(240)
+  observedValue Decimal?   @db.Decimal(24, 8)
+  context       Json       @default("{}")
+  createdAt     DateTime   @default(now()) @db.Timestamptz(3)
+
+  @@unique([alarmEventId, sourceKey])
+  @@index([alarmEventId, occurredAt(sort: Desc)])
+  @@index([occurredAt(sort: Desc)])
+}
+
+model AlarmDisposalRecord {
+  id             String              @id @default(uuid()) @db.Uuid
+  alarmEventId   String              @db.Uuid
+  alarmEvent     AlarmEvent          @relation(fields: [alarmEventId], references: [id], onDelete: Restrict)
+  action         AlarmDisposalAction
+  actorRef       String              @db.VarChar(120)
+  comment        String?
+  hazardTaskRef  String?             @db.VarChar(160)
+  idempotencyKey String              @unique @db.VarChar(240)
+  details        Json                @default("{}")
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  outboxMessages IntegrationOutbox[]
+
+  @@index([alarmEventId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+}
+
+model IntegrationOutbox {
+  id                    String               @id @default(uuid()) @db.Uuid
+  idempotencyKey        String               @db.VarChar(240)
+  aggregateType         String               @db.VarChar(120)
+  aggregateId           String               @db.VarChar(160)
+  eventType             String               @db.VarChar(160)
+  destination           String               @db.VarChar(160)
+  payload               Json
+  headers               Json                 @default("{}")
+  status                OutboxStatus         @default(PENDING)
+  attempts              Int                  @default(0)
+  availableAt           DateTime             @default(now()) @db.Timestamptz(3)
+  lockedAt              DateTime?            @db.Timestamptz(3)
+  deliveredAt           DateTime?            @db.Timestamptz(3)
+  lastError             String?
+  alarmEventId          String?              @db.Uuid
+  alarmEvent            AlarmEvent?          @relation(fields: [alarmEventId], references: [id], onDelete: Restrict)
+  alarmDisposalRecordId String?              @db.Uuid
+  alarmDisposalRecord   AlarmDisposalRecord? @relation(fields: [alarmDisposalRecordId], references: [id], onDelete: Restrict)
+  createdAt             DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime             @updatedAt @db.Timestamptz(3)
+
+  @@unique([idempotencyKey])
+  @@index([status, availableAt])
+  @@index([aggregateType, aggregateId, createdAt])
+}
+
+model VideoChannel {
+  id                  String               @id @default(uuid()) @db.Uuid
+  code                String               @unique @db.VarChar(80)
+  name                String               @db.VarChar(160)
+  areaCode            String?              @db.VarChar(80)
+  streamRef           String               @db.VarChar(500)
+  adapterConnectionId String               @db.Uuid
+  adapterConnection   AdapterConnection    @relation(fields: [adapterConnectionId], references: [id], onDelete: Restrict)
+  status              VideoChannelStatus   @default(OFFLINE)
+  enabled             Boolean              @default(true)
+  metadata            Json                 @default("{}")
+  lastOnlineAt        DateTime?            @db.Timestamptz(3)
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @db.Timestamptz(3)
+  alarmEvents         AlarmEvent[]
+  snapshots           VideoAlarmSnapshot[]
+
+  @@unique([adapterConnectionId, streamRef])
+  @@index([areaCode, enabled])
+  @@index([status, updatedAt])
+}
+
+model VideoAlarmSnapshot {
+  id             String       @id @default(uuid()) @db.Uuid
+  videoChannelId String       @db.Uuid
+  videoChannel   VideoChannel @relation(fields: [videoChannelId], references: [id], onDelete: Restrict)
+  alarmEventId   String?      @db.Uuid
+  alarmEvent     AlarmEvent?  @relation(fields: [alarmEventId], references: [id], onDelete: SetNull)
+  capturedAt     DateTime     @db.Timestamptz(3)
+  objectUri      String       @db.VarChar(1000)
+  thumbnailUri   String?      @db.VarChar(1000)
+  detection      Json         @default("{}")
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([videoChannelId, capturedAt(sort: Desc)])
+  @@index([alarmEventId, capturedAt(sort: Desc)])
+}
+
+model PersonPositionSample {
+  id         String   @default(uuid()) @db.Uuid
+  sampledAt  DateTime @map("sampled_at") @db.Timestamptz(3)
+  personRef  String   @db.VarChar(160)
+  areaCode   String?  @db.VarChar(80)
+  x          Decimal? @db.Decimal(16, 6)
+  y          Decimal? @db.Decimal(16, 6)
+  z          Decimal? @db.Decimal(16, 6)
+  longitude  Decimal? @db.Decimal(11, 8)
+  latitude   Decimal? @db.Decimal(10, 8)
+  accuracy   Decimal? @db.Decimal(12, 4)
+  sourceRef  String?  @db.VarChar(160)
+  attributes Json     @default("{}")
+  receivedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([id, sampledAt])
+  @@index([personRef, sampledAt(sort: Desc)])
+  @@index([areaCode, sampledAt(sort: Desc)])
+  @@map("person_position_samples")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  actorRef     String?  @db.VarChar(120)
+  action       String   @db.VarChar(160)
+  resourceType String   @db.VarChar(120)
+  resourceId   String?  @db.VarChar(160)
+  requestId    String?  @db.VarChar(160)
+  ipAddress    String?  @db.VarChar(64)
+  before       Json?
+  after        Json?
+  metadata     Json     @default("{}")
+  occurredAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([resourceType, resourceId, occurredAt(sort: Desc)])
+  @@index([actorRef, occurredAt(sort: Desc)])
+  @@index([requestId])
+}
